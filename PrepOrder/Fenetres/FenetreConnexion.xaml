@@ -1,0 +1,44 @@
+<Window x:Class="PrepOrder.FenetreConnexion"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Prep'Order - Gestion des préparations de commande"
+        WindowState="Maximized" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen" Background="#F6F6F8" FontFamily="Segoe UI"
+        FocusManager.FocusedElement="{Binding ElementName=txtLogin}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="360" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Bandeau rouge avec le logo -->
+        <StackPanel Grid.Column="0" Background="#E2001A">
+            <Border Background="White" Margin="40,170,40,0" Height="70" Padding="10">
+                <Image Source="/Images/logo.png" Stretch="Uniform" />
+            </Border>
+            <TextBlock Text="PREP'ORDER" Foreground="White" FontSize="26" FontWeight="Bold" Margin="40,20,0,0" />
+            <TextBlock Text="Préparation des commandes" Foreground="White" FontSize="13" Margin="42,8,0,0" />
+            <TextBlock Text="Base d'Heudebouville" Foreground="White" FontSize="13" Margin="42,0,0,0" />
+        </StackPanel>
+
+        <!-- Carte de connexion -->
+        <Border Grid.Column="1" Background="White" Width="400" Height="380" BorderBrush="#E5E5E8" BorderThickness="1">
+            <StackPanel Margin="38,30,38,0">
+                <TextBlock Text="Connexion" FontSize="24" FontWeight="Bold" Foreground="#1F1F24" />
+                <TextBlock Text="Entre ton identifiant pour accéder à ton espace" FontSize="12.5" Foreground="#73737A" Margin="0,8,0,0" />
+
+                <TextBlock Text="Identifiant" FontSize="12.5" FontWeight="Bold" Foreground="#1F1F24" Margin="0,22,0,4" />
+                <TextBox x:Name="txtLogin" FontSize="15" Height="32" VerticalContentAlignment="Center" MaxLength="50" />
+
+                <TextBlock Text="Mot de passe" FontSize="12.5" FontWeight="Bold" Foreground="#1F1F24" Margin="0,14,0,4" />
+                <PasswordBox x:Name="txtMotDePasse" FontSize="15" Height="32" VerticalContentAlignment="Center" />
+
+                <!-- IsDefault : la touche Entrée clique sur ce bouton -->
+                <Button x:Name="btnConnexion" Content="Se connecter" IsDefault="True" Click="btnConnexion_Click"
+                        Height="44" Margin="0,24,0,0" Style="{StaticResource BoutonPlein}" Background="#E2001A" FontSize="15" />
+
+                <TextBlock x:Name="lblErreur" Foreground="#E2001A" FontSize="12" TextWrapping="Wrap" Margin="0,10,0,0" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
