@@ -146,7 +146,7 @@ namespace PrepOrder
         }
 
         // Crée la commande et les lignes de commandes correspondantes
-        public static ResultatCreationCommande CreerCommande(string nomMagasin, string nomFichier, List<Classes.LigneCsv> lignes)
+        public static ResultatCreationCommande CreerCommande(string nomMagasin, string nomFichier, List<LigneCsv> lignes)
         {
             if (lignes == null)
                 throw new ArgumentNullException("lignes");
