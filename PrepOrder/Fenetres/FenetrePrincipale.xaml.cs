@@ -1,6 +1,10 @@
+using PrepOrder.Classes;
+using PrepOrder.Classes.PrepOrder.Classes;
 using PrepOrder.Fenetres;
+using System.Data;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 
 namespace PrepOrder
 {
@@ -16,6 +20,14 @@ namespace PrepOrder
             lblEmpRole.Text = emp.getRole();
 
             ChargerMenu(emp.getRole());
+
+            Globale.listePrd.Clear();
+
+            foreach (DataRow ligne in Bdd.ListeProduits().Rows) // Récupère les produits et les mets dans un dictonnaire global avec le nom en clé et un objet produit en value
+            {
+                Produit p = new Produit(int.Parse(ligne["id"].ToString()), ligne["code"].ToString(), ligne["name"].ToString().Trim().ToLower(), int.Parse(ligne["picking_quantity"].ToString()), int.Parse(ligne["fk_location_id"].ToString()));
+                Globale.listePrd.Add(p.Nom, p);
+            }
         }
 
         private void ChargerMenu(string role)

@@ -1,17 +1,98 @@
 ﻿<UserControl x:Class="PrepOrder.Fenetres.UcImportCSV"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:PrepOrder.Fenetres"
-             mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="#F6F6F8" FontFamily="Segoe UI">
 
-    <UserControl.Resources>
-        <ResourceDictionary Source="/Styles.xaml" />
-    </UserControl.Resources>
-    
-    <Grid>
-            
-    </Grid>
+<ScrollViewer VerticalScrollBarVisibility="Auto" Width="820">
+    <StackPanel Margin="20">
+
+        <!-- Titre -->
+        <TextBlock Text="Importer des commandes" FontSize="26" FontWeight="Bold" Foreground="#1A1A1A"/>
+        <TextBlock Text="Fichier CSV envoyé par les magasins (clé produit ; nom ; quantité ; zone)"
+            Foreground="#666" Margin="0,4,0,16"/>
+
+        <!-- Ligne du haut : 2 cartes -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Carte 1 : choisir le fichier -->
+            <Border Grid.Column="0" Style="{StaticResource Carte}">
+                <StackPanel>
+                    <TextBlock Text="1. Choisir le fichier" FontSize="15" FontWeight="SemiBold"/>
+
+                    <!-- Zone de dépôt -->
+                        <Border x:Name="brdDepot" Margin="0,16,0,16" Height="110"
+                    AllowDrop="True" Cursor="Hand"
+                    Background="#FFF5F6" CornerRadius="4"
+                    Drop="brdDepot_Drop"
+                    MouseLeftButtonUp="brdDepot_Clic">
+                            <Grid>
+                                <!-- Bordure pointillée -->
+                                <Rectangle Stroke="#E8737F" StrokeThickness="2"
+                                StrokeDashArray="4 3" RadiusX="4" RadiusY="4"/>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Glisser un fichier .csv ici" Foreground="#E2001A"
+                                    FontWeight="Bold" FontSize="15" HorizontalAlignment="Center"/>
+                                    <TextBlock HorizontalAlignment="Center" Foreground="#666" Margin="0,6,0,0">
+                            ou <Underline>parcourir le poste</Underline>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+            </Border>
+
+            <!-- Carte 2 : fichier sélectionné -->
+            <Border Grid.Column="2" Style="{StaticResource Carte}">
+                <StackPanel>
+                    <TextBlock Text="Fichier sélectionné" FontSize="15" FontWeight="SemiBold"/>
+
+                    <TextBlock x:Name="lblNomFichier" Text="Aucun fichier"
+                        FontWeight="Bold" Margin="0,16,0,6" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="lblNbLignes" Margin="0,0,0,6"><Run Text="0 ligne "/><Run Text="lue"/><Run Language="fr-fr" Text=" "/><Run Text="· 0 "/><Run Text="ligne non lue"/><LineBreak/><Run/></TextBlock>
+                        <TextBlock x:Name="lblFormat" Text="" Foreground="#1E8E3E" Margin="0,0,0,6"/>
+                    <TextBlock x:Name="lblInconnus" Text="" Foreground="#C77700" Margin="0,0,0,16"/>
+
+                        <Button x:Name="btnImporter" Content="Importer la commande"
+                        Style="{StaticResource BoutonPlein}"
+                        Background="#E2001A" Height="40"
+                        IsEnabled="False" Click="btnImporter_Click"/>
+                    </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Carte 3 : aperçu -->
+        <Border Style="{StaticResource Carte}" Margin="0,16,0,0" Padding="0">
+            <StackPanel>
+                <TextBlock Text="2. Aperçu avant import" FontSize="15" FontWeight="SemiBold" Margin="20"/>
+
+                <DataGrid x:Name="dgApercu" AutoGenerateColumns="False" IsReadOnly="True"
+                    CanUserAddRows="False" HeadersVisibility="Column"
+                    GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#EEE"
+                    BorderThickness="0" Background="White" RowHeight="42"
+                    MinHeight="200" MaxHeight="360">
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="#F6F6F8"/>
+                            <Setter Property="Foreground" Value="#555"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="Padding" Value="20,12"/>
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="CLÉ PRODUIT" Binding="{Binding CleProduit}" Width="*"/>
+                        <DataGridTextColumn Header="NOM DU PRODUIT" Binding="{Binding Nom}" Width="2*"/>
+                        <DataGridTextColumn Header="QUANTITÉ" Binding="{Binding Quantite}" Width="*"/>
+                        <DataGridTextColumn Header="ZONE" Binding="{Binding Zone}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </Border>
+
+    </StackPanel>
+</ScrollViewer>
 </UserControl>

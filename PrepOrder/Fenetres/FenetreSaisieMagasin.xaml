@@ -1,0 +1,16 @@
+﻿<Window x:Class="PrepOrder.Fenetres.FenetreSaisieMagasin"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Magasin" Height="170" Width="350"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        FocusManager.FocusedElement="{Binding ElementName=txtMagasin}">
+    <StackPanel Margin="15">
+        <TextBlock Text="Nom du magasin d'où proviens la commande :" Margin="0,0,0,5"/>
+        <TextBox x:Name="txtMagasin" MaxLength="100"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
+            <Button Content="Valider" Width="80" IsDefault="True" Click="btnValider_Click" Margin="0,0,8,0"/>
+            <Button Content="Annuler" Width="80" IsCancel="True"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

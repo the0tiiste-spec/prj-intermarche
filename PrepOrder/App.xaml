@@ -38,6 +38,7 @@
             <Setter Property="BorderBrush" Value="#E5E5E8" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Padding" Value="16" />
+            <Setter Property="CornerRadius" Value="8" />
         </Style>
 
         <!-- Bouton coloré : on redessine le bouton pour enlever le fond bleu de Windows au survol -->
@@ -64,6 +65,7 @@
                     <Setter Property="Opacity" Value="0.5" />
                 </Trigger>
             </Style.Triggers>
+
         </Style>
     </Application.Resources>
 </Application>
