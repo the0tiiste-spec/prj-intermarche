@@ -8,7 +8,6 @@ using System.Windows.Documents;
 
 namespace PrepOrder
 {
-    // Fenêtre principale d'Enki (à venir), remplace Form1
     public partial class FenetrePrincipale : Window
     {
         public FenetrePrincipale()

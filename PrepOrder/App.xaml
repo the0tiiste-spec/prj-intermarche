@@ -4,6 +4,66 @@
              xmlns:local="clr-namespace:PrepOrder"
              StartupUri="Fenetres/FenetreConnexion.xaml">
     <Application.Resources>
+        <!-- Style du menu latéral : sélection rouge et survol gris clair -->
+        <Style x:Key="MenuRadioButtonStyle" TargetType="{x:Type RadioButton}">
+            <Setter Property="Foreground" Value="#73737A" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Padding" Value="14,9" />
+            <Setter Property="Margin" Value="0,3,0,3" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type RadioButton}">
+                        <Border x:Name="ItemBackground" Background="Transparent" CornerRadius="5">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="SelectedBar" Grid.Column="0" Background="#C62828"
+                                        CornerRadius="2" Visibility="Collapsed" />
+                                <ContentPresenter Grid.Column="1"
+                                                  Margin="{TemplateBinding Padding}"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  RecognizesAccessKey="True" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="ItemBackground" Property="Background" Value="#FCE8E8" />
+                                <Setter Property="Foreground" Value="#C62828" />
+                                <Setter Property="FontWeight" Value="Bold" />
+                                <Setter TargetName="SelectedBar" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ItemBackground" Property="Background" Value="#F1F1F2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Supprime l'habillage de sélection natif du ListBox ; le RadioButton le remplace. -->
+        <Style x:Key="MenuListBoxItemStyle" TargetType="{x:Type ListBoxItem}">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="Center" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Couleur d'une ligne selon son statut (bleu = à faire) -->
         <Style x:Key="LigneStatut" TargetType="ListViewItem">
             <Setter Property="Foreground" Value="RoyalBlue" />
