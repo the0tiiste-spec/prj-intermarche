@@ -8,11 +8,12 @@ namespace PrepOrder
         public FenetreConnexion()
         {
             InitializeComponent();
+        }
 
-            // A enlever c'est juste pour les test
-            txtLogin.Text = "responsable";
-            txtMotDePasse.Password = "Azerty123!";
-            Loaded += (s, e) => btnConnexion_Click(null, null);
+        // Fenêtre affichée : le curseur est directement dans l'identifiant
+        private void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            txtLogin.Focus();
         }
 
         private void btnConnexion_Click(object sender, RoutedEventArgs e)
@@ -50,11 +51,6 @@ namespace PrepOrder
             {
                 lblErreur.Text = "Impossible de joindre la base de données.";
             }
-        }
-
-        private void txtLogin_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
-        {
-
         }
     }
 }
