@@ -100,10 +100,12 @@
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="2*" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
                 <TextBlock Grid.Row="0" Text="Produits à prendre" FontSize="15" FontWeight="Bold" Foreground="#1F1F24" Margin="0,0,0,10" />
-                <ListView Grid.Row="1" x:Name="lvLignes">
+                <ListView Grid.Row="1" x:Name="lvLignes" SelectionChanged="lvLignes_SelectionChanged">
                     <ListView.View>
                         <GridView>
                             <GridViewColumn Header="N°" Width="45" DisplayMemberBinding="{Binding id}" />
@@ -116,6 +118,15 @@
                         </GridView>
                     </ListView.View>
                 </ListView>
+                <TextBlock Grid.Row="2" Text="PALETTES EN HAUTEUR POUR CE PRODUIT" FontSize="11" FontWeight="Bold" Foreground="#73737A" Margin="0,12,0,6" />
+                <ListView Grid.Row="3" x:Name="lvPalettes">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="Emplacement" Width="150" DisplayMemberBinding="{Binding emplacement}" />
+                            <GridViewColumn Header="Quantité" Width="100" DisplayMemberBinding="{Binding quantite}" />
+                        </GridView>
+                    </ListView.View>
+                </ListView>
             </Grid>
         </Border>
 
@@ -125,6 +136,8 @@
                 <TextBlock Text="Actions" FontSize="15" FontWeight="Bold" Foreground="#1F1F24" Margin="0,0,0,10" />
                 <Button x:Name="btnPreparee" Content="Produit préparé" Click="btnPreparee_Click" Height="38"
                         Foreground="White" FontWeight="Bold" BorderThickness="0" Background="#1A994D" Margin="0,0,0,8" />
+                <Button x:Name="btnRupture" Content="Rupture de stock" Click="btnRupture_Click" Height="38"
+                        Foreground="White" FontWeight="Bold" BorderThickness="0" Background="#E2001A" />
                 <TextBlock Text="SIGNALER UN PROBLÈME" FontSize="11" FontWeight="Bold" Foreground="#73737A" Margin="0,20,0,6" />
                 <ComboBox x:Name="cboProbleme" Height="30" VerticalContentAlignment="Center" />
                 <TextBlock Text="Commentaire" Foreground="#73737A" Margin="0,8,0,2" />

@@ -51,6 +51,27 @@ BEGIN
 END
 GO
 
+IF OBJECT_ID('ps_palettes_produit') IS NOT NULL DROP PROCEDURE ps_palettes_produit
+GO
+-- Palettes du produit en hauteur, de la plus basse à la plus haute
+CREATE PROCEDURE ps_palettes_produit (@code VARCHAR(10))
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT 'A' + RIGHT('0' + CONVERT(VARCHAR(2), aisle.aisle_number), 2) + '_E' + RIGHT('0' + CONVERT(VARCHAR(2), level.level_number), 2)
+           + '_' + RIGHT('0' + CONVERT(VARCHAR(2), location.position), 2) AS emplacement,
+           pallet.quantity AS quantite
+    FROM pallet
+    INNER JOIN product ON pallet.fk_product_id = product.id
+    INNER JOIN location ON pallet.fk_location_id = location.id
+    INNER JOIN aisle ON location.fk_aisle_id = aisle.id
+    INNER JOIN level ON location.fk_level_id = level.id
+    WHERE product.code = @code
+    ORDER BY level.level_number
+END
+GO
+
 IF OBJECT_ID('ps_changer_statut_preparation') IS NOT NULL DROP PROCEDURE ps_changer_statut_preparation
 GO
 -- Statut d'une préparation ("En cours" ou "Terminée") et sa date
