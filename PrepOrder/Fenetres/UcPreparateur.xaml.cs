@@ -6,7 +6,7 @@ using Microsoft.Data.SqlClient;
 namespace PrepOrder.Fenetres
 {
     // Écran du préparateur
-    // Préparation -> ses produits
+    // Préparation -> ses produits -> statuts
     public partial class UcPreparateur : UserControl
     {
         public UcPreparateur()
@@ -17,6 +17,11 @@ namespace PrepOrder.Fenetres
         private void UserControl_Loaded(object sender, RoutedEventArgs e)
         {
             lblBonjour.Text = "Bonjour " + Session.utilisateur.getPrenom() + " " + Session.utilisateur.getNom();
+
+            // Mêmes textes que les statuts de order_line
+            cboProbleme.Items.Add("Endommagé");
+            cboProbleme.Items.Add("Manquant");
+            cboProbleme.SelectedIndex = 0;
 
             ChargerPreparations();
         }
@@ -111,6 +116,10 @@ namespace PrepOrder.Fenetres
             }
 
             lvLignes.ItemsSource = resultat.DefaultView;
+            if (lvLignes.Items.Count > 0)
+            {
+                lvLignes.SelectedIndex = 0;
+            }
         }
 
         // Clic sur une préparation : ses produits
@@ -122,7 +131,155 @@ namespace PrepOrder.Fenetres
         private void btnActualiser_Click(object sender, RoutedEventArgs e)
         {
             lblMessage.Text = "";
+            // Rien de choisi : on recharge simplement
+            if (lvPreparations.SelectedItem == null)
+            {
+                ChargerPreparations();
+                return;
+            }
+            // Sinon on recharge et on rechoisit la même préparation
+            DataRowView preparation = (DataRowView)lvPreparations.SelectedItem;
+            int preparationId = int.Parse(preparation["id"].ToString());
             ChargerPreparations();
+            ChoisirPreparation(preparationId);
+        }
+
+        /* ==== Statut de la préparation ==== */
+
+        private void btnCommencer_Click(object sender, RoutedEventArgs e)
+        {
+            ChangerStatutPreparation("En cours");
+        }
+
+        private void btnTerminer_Click(object sender, RoutedEventArgs e)
+        {
+            ChangerStatutPreparation("Terminée");
+        }
+
+        // Pour Commencer et Terminer
+        private void ChangerStatutPreparation(string statut)
+        {
+            if (lvPreparations.SelectedItem == null)
+            {
+                lblMessage.Text = "Choisis une préparation.";
+                return;
+            }
+            DataRowView preparation = (DataRowView)lvPreparations.SelectedItem;
+            int preparationId = int.Parse(preparation["id"].ToString());
+
+            try
+            {
+                Bdd.ChangerStatutPreparation(preparationId, statut);
+                lblMessage.Text = "Préparation n°" + preparationId + " : " + statut + ".";
+                ChargerPreparations();
+                // On rechoisit la même préparation
+                ChoisirPreparation(preparationId);
+            }
+            // Refus de la procédure (RAISERROR = erreur 50000) : on affiche son message
+            catch (SqlException erreur)
+            {
+                if (erreur.Number == 50000)
+                {
+                    lblMessage.Text = erreur.Message;
+                }
+                else
+                {
+                    lblMessage.Text = "Impossible de joindre la base de données.";
+                }
+            }
+        }
+
+        // Sélectionne la préparation qui a ce numéro
+        private void ChoisirPreparation(int preparationId)
+        {
+            foreach (DataRowView ligne in lvPreparations.Items)
+            {
+                if (ligne["id"].ToString() == preparationId.ToString())
+                {
+                    lvPreparations.SelectedItem = ligne;
+                }
+            }
+        }
+
+        // Pareil pour un produit
+        private void ChoisirLigne(int ligneId)
+        {
+            foreach (DataRowView ligne in lvLignes.Items)
+            {
+                if (ligne["id"].ToString() == ligneId.ToString())
+                {
+                    lvLignes.SelectedItem = ligne;
+                }
+            }
+        }
+
+        /* ==== Statut d'une ligne (un produit) ==== */
+
+        private void btnPreparee_Click(object sender, RoutedEventArgs e)
+        {
+            if (lvLignes.SelectedItem == null)
+            {
+                lblMessage.Text = "Choisis un produit.";
+                return;
+            }
+
+            DataRowView produit = (DataRowView)lvLignes.SelectedItem;
+            if (produit["statut"].ToString() == "Préparée")
+            {
+                lblMessage.Text = "Ce produit est déjà préparé.";
+                return;
+            }
+
+            ChangerStatutLigne("Préparée", "", "Produit passé en « Préparée ».");
+        }
+
+        private void btnSignaler_Click(object sender, RoutedEventArgs e)
+        {
+            // La préparation passe en "Problème"
+            string commentaire = txtCommentaire.Text.Trim();
+            ChangerStatutLigne(cboProbleme.Text, commentaire, "Problème signalé au responsable.");
+        }
+
+        // Pour les boutons d'action sur un produit
+        private void ChangerStatutLigne(string statut, string commentaire, string messageReussite)
+        {
+            if (lvLignes.SelectedItem == null)
+            {
+                lblMessage.Text = "Choisis un produit.";
+                return;
+            }
+            DataRowView preparation = (DataRowView)lvPreparations.SelectedItem;
+            DataRowView produit = (DataRowView)lvLignes.SelectedItem;
+            int preparationId = int.Parse(preparation["id"].ToString());
+            int ligneId = int.Parse(produit["id"].ToString());
+
+            try
+            {
+                Bdd.ChangerStatutLigne(ligneId, statut, commentaire);
+                lblMessage.Text = messageReussite;
+                // On vide le commentaire envoyé
+                if (commentaire != "")
+                {
+                    txtCommentaire.Clear();
+                }
+
+                // On recharge et on rechoisit la même ligne
+                ChargerPreparations();
+                ChoisirPreparation(preparationId);
+                ChoisirLigne(ligneId);
+            }
+            // Refus de la procédure (RAISERROR = erreur 50000) : on affiche son message
+            catch (SqlException erreur)
+            {
+                if (erreur.Number == 50000)
+                {
+                    lblMessage.Text = erreur.Message;
+                }
+                else
+                {
+                    lblMessage.Text = "Impossible de joindre la base de données.";
+                }
+            }
         }
     }
 }

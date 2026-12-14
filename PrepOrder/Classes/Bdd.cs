@@ -292,8 +292,8 @@ namespace PrepOrder
         public static void ChangerStatutPreparation(int preparationId, string statut)
         {
             List<SqlParameter> parametres = new List<SqlParameter>();
-            parametres.Add(new SqlParameter("@preparation_id", SqlDbType.Int) { Value = preparationId });
-            parametres.Add(new SqlParameter("@statut", SqlDbType.NVarChar, 20) { Value = statut });
+            parametres.Add(new SqlParameter("@preparation_id", preparationId));
+            parametres.Add(new SqlParameter("@statut", statut));
             Executer("ps_changer_statut_preparation", parametres);
         }
 
@@ -301,9 +301,9 @@ namespace PrepOrder
         public static void ChangerStatutLigne(int ligneId, string statut, string commentaire)
         {
             List<SqlParameter> parametres = new List<SqlParameter>();
-            parametres.Add(new SqlParameter("@ligne_id", SqlDbType.Int) { Value = ligneId });
-            parametres.Add(new SqlParameter("@statut", SqlDbType.NVarChar, 20) { Value = statut });
-            parametres.Add(new SqlParameter("@commentaire", SqlDbType.NVarChar, 255) { Value = String.IsNullOrEmpty(commentaire) ? (object)DBNull.Value : commentaire });
+            parametres.Add(new SqlParameter("@ligne_id", ligneId));
+            parametres.Add(new SqlParameter("@statut", statut));
+            parametres.Add(new SqlParameter("@commentaire", commentaire));
             Executer("ps_changer_statut_ligne", parametres);
         }
     }
