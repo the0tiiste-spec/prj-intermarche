@@ -50,3 +50,131 @@ BEGIN
     ORDER BY aisle.aisle_number, location.position
 END
 GO
+
+IF OBJECT_ID('ps_changer_statut_preparation') IS NOT NULL DROP PROCEDURE ps_changer_statut_preparation
+GO
+-- Statut d'une préparation ("En cours" ou "Terminée") et sa date
+CREATE PROCEDURE ps_changer_statut_preparation (@preparation_id INT, @statut NVARCHAR(20))
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- Seulement "En cours" (bouton Commencer) ou "Terminée" (bouton Terminer)
+    IF (@statut <> N'En cours' AND @statut <> N'Terminée')
+    BEGIN
+        RAISERROR(N'Statut de préparation invalide', 12, 1)
+        RETURN
+    END
+
+    -- Préparation qui n'existe pas : on refuse
+    IF NOT EXISTS (SELECT * FROM picking WHERE id = @preparation_id)
+    BEGIN
+        RAISERROR(N'Préparation introuvable', 12, 1)
+        RETURN
+    END
+
+    -- Déjà terminée : on refuse
+    IF EXISTS (SELECT * FROM picking WHERE id = @preparation_id AND status = N'Terminée')
+    BEGIN
+        RAISERROR(N'Cette préparation est déjà terminée', 12, 1)
+        RETURN
+    END
+
+    -- En problème : on ne la remet pas "En cours", le responsable doit voir le problème
+    IF (@statut = N'En cours') AND EXISTS (SELECT * FROM picking WHERE id = @preparation_id AND status = N'Problème')
+    BEGIN
+        RAISERROR(N'Préparation en problème : vois avec le responsable', 12, 1)
+        RETURN
+    END
+
+    -- Terminer seulement si tout est préparé
+    IF (@statut = N'Terminée') AND EXISTS (SELECT * FROM order_line WHERE fk_picking_id = @preparation_id AND status <> N'Préparée')
+    BEGIN
+        RAISERROR(N'Impossible de terminer : il reste des produits non préparés', 12, 1)
+        RETURN
+    END
+
+    UPDATE picking SET status = @statut WHERE id = @preparation_id
+
+    -- Date de début : seulement la première fois
+    IF (@statut = N'En cours')
+        UPDATE picking SET start_date = GETDATE() WHERE id = @preparation_id AND start_date IS NULL
+
+    IF (@statut = N'Terminée')
+        UPDATE picking SET end_date = GETDATE() WHERE id = @preparation_id
+END
+GO
+
+IF OBJECT_ID('ps_changer_statut_ligne') IS NOT NULL DROP PROCEDURE ps_changer_statut_ligne
+GO
+-- Statut d'une ligne : "Préparée", "Rupture", "Endommagé" ou "Manquant"
+-- La ligne et la préparation changent ensemble : transaction
+-- Erreur ou rien modifié : ROLLBACK, RAISERROR, RETURN
+CREATE PROCEDURE ps_changer_statut_ligne (@ligne_id INT, @statut NVARCHAR(20), @commentaire NVARCHAR(255))
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- Infos de la ligne
+    DECLARE @preparation_id AS INT
+    DECLARE @statut_preparation AS NVARCHAR(20)
+
+    -- Pas de commentaire : NULL
+    IF (@commentaire = '')
+        SET @commentaire = NULL
+
+    BEGIN TRANSACTION
+
+    -- La préparation de la ligne, puis son statut
+    SELECT @preparation_id = fk_picking_id FROM order_line WHERE id = @ligne_id
+    SELECT @statut_preparation = status FROM picking WHERE id = @preparation_id
+
+    -- Ligne introuvable ou sans préparation : le statut reste NULL, on refuse
+    IF (@statut_preparation IS NULL)
+    BEGIN
+        ROLLBACK TRANSACTION
+        RAISERROR(N'Produit ou préparation introuvable', 12, 1)
+        RETURN
+    END
+
+    -- Préparation terminée : on ne touche plus à ses produits
+    IF (@statut_preparation = N'Terminée')
+    BEGIN
+        ROLLBACK TRANSACTION
+        RAISERROR(N'Cette préparation est déjà terminée', 12, 1)
+        RETURN
+    END
+
+    -- La préparation doit être commencée
+    IF (@statut_preparation <> N'En cours' AND @statut_preparation <> N'Problème')
+    BEGIN
+        ROLLBACK TRANSACTION
+        RAISERROR(N'Commence la préparation avant de préparer les produits', 12, 1)
+        RETURN
+    END
+
+    -- 1) Nouveau statut de la ligne
+    UPDATE order_line SET status = @statut, comment = @commentaire WHERE id = @ligne_id
+    IF (@@ERROR <> 0) OR (@@ROWCOUNT = 0)
+    BEGIN
+        ROLLBACK TRANSACTION
+        RAISERROR(N'Statut de la ligne invalide ou ligne introuvable', 12, 1)
+        RETURN
+    END
+
+    -- 2) Endommagé ou manquant : préparation en "Problème"
+    IF (@statut = N'Endommagé' OR @statut = N'Manquant')
+    BEGIN
+        UPDATE picking SET status = N'Problème' WHERE id = @preparation_id
+        IF (@@ERROR <> 0) OR (@@ROWCOUNT = 0)
+        BEGIN
+            ROLLBACK TRANSACTION
+            RAISERROR(N'Impossible de passer la préparation en problème', 12, 1)
+            RETURN
+        END
+    END
+
+    -- Tout est bon : on valide
+    COMMIT TRANSACTION
+END
+GO

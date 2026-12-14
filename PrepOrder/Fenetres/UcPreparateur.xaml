@@ -4,22 +4,27 @@
              Loaded="UserControl_Loaded">
 
     <Grid>
+        <!-- Les 2 listes se partagent la hauteur (2 parts et 3 parts) : sur un petit écran, elles rétrécissent au lieu d'être coupées -->
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
+            <RowDefinition Height="2*" />
+            <RowDefinition Height="3*" />
         </Grid.RowDefinitions>
+        <!-- À droite : les actions, sur la hauteur des 2 listes -->
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="250" />
+        </Grid.ColumnDefinitions>
 
         <!-- Bonjour -->
-        <StackPanel Grid.Row="0">
+        <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,12">
             <TextBlock x:Name="lblBonjour" Text="Bonjour" FontSize="22" FontWeight="Bold" Foreground="#1F1F24" />
-            <TextBlock Text="Voici les préparations qui te sont assignées" Foreground="#73737A" Margin="0,2,0,4" />
-            <TextBlock x:Name="lblMessage" Foreground="#E2001A" TextWrapping="Wrap" Margin="0,0,0,8" />
+            <TextBlock Text="Voici les préparations qui te sont assignées" Foreground="#73737A" Margin="0,2,0,0" />
         </StackPanel>
 
         <!-- Les 4 cartes du haut -->
-        <Grid Grid.Row="1" Margin="0,0,0,16">
+        <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,0,0,16">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
@@ -57,16 +62,20 @@
         </Grid>
 
         <!-- Mes préparations -->
-        <Border Grid.Row="2" Background="White" BorderBrush="#E5E5E8" BorderThickness="1" Padding="16" Margin="0,0,0,16">
+        <Border Grid.Row="2" Grid.Column="0" Background="White" BorderBrush="#E5E5E8" BorderThickness="1" Padding="16" Margin="0,0,16,16">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="130" />
+                    <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
                 <Grid Grid.Row="0" Margin="0,0,0,10">
                     <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
                         <Button x:Name="btnActualiser" Content="Actualiser" Click="btnActualiser_Click" Width="120" Height="32"
                                 Background="White" BorderBrush="#E5E5E8" Margin="0,0,8,0" />
+                        <Button x:Name="btnCommencer" Content="Commencer" Click="btnCommencer_Click" Width="130" Height="32"
+                                Foreground="White" FontWeight="Bold" BorderThickness="0" Background="#E2001A" Margin="0,0,8,0" />
+                        <Button x:Name="btnTerminer" Content="Terminer" Click="btnTerminer_Click" Width="120" Height="32"
+                                Foreground="White" FontWeight="Bold" BorderThickness="0" Background="#1A994D" />
                     </StackPanel>
                     <TextBlock Text="Mes préparations" FontSize="15" FontWeight="Bold" Foreground="#1F1F24" VerticalAlignment="Center" />
                 </Grid>
@@ -87,33 +96,43 @@
         </Border>
 
         <!-- Produits à prendre -->
-        <Grid Grid.Row="3">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+        <Border Grid.Row="3" Grid.Column="0" Background="White" BorderBrush="#E5E5E8" BorderThickness="1" Padding="16" Margin="0,0,16,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="Produits à prendre" FontSize="15" FontWeight="Bold" Foreground="#1F1F24" Margin="0,0,0,10" />
+                <ListView Grid.Row="1" x:Name="lvLignes">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="N°" Width="45" DisplayMemberBinding="{Binding id}" />
+                            <GridViewColumn Header="Code" Width="60" DisplayMemberBinding="{Binding code}" />
+                            <GridViewColumn Header="Produit" Width="215" DisplayMemberBinding="{Binding produit}" />
+                            <GridViewColumn Header="Quantité" Width="65" DisplayMemberBinding="{Binding quantite}" />
+                            <GridViewColumn Header="Emplacement" Width="160" DisplayMemberBinding="{Binding emplacement}" />
+                            <GridViewColumn Header="Statut" Width="100" DisplayMemberBinding="{Binding statut}" />
+                            <GridViewColumn Header="Commentaire" Width="120" DisplayMemberBinding="{Binding commentaire}" />
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </Grid>
+        </Border>
 
-            <Border Grid.Column="0" Background="White" BorderBrush="#E5E5E8" BorderThickness="1" Padding="16" Margin="0">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Text="Produits à prendre" FontSize="15" FontWeight="Bold" Foreground="#1F1F24" Margin="0,0,0,10" />
-                    <ListView Grid.Row="1" x:Name="lvLignes">
-                        <ListView.View>
-                            <GridView>
-                                <GridViewColumn Header="N°" Width="45" DisplayMemberBinding="{Binding id}" />
-                                <GridViewColumn Header="Code" Width="60" DisplayMemberBinding="{Binding code}" />
-                                <GridViewColumn Header="Produit" Width="215" DisplayMemberBinding="{Binding produit}" />
-                                <GridViewColumn Header="Quantité" Width="65" DisplayMemberBinding="{Binding quantite}" />
-                                <GridViewColumn Header="Emplacement" Width="160" DisplayMemberBinding="{Binding emplacement}" />
-                                <GridViewColumn Header="Statut" Width="100" DisplayMemberBinding="{Binding statut}" />
-                                <GridViewColumn Header="Commentaire" Width="120" DisplayMemberBinding="{Binding commentaire}" />
-                            </GridView>
-                        </ListView.View>
-                    </ListView>
-                </Grid>
-            </Border>
-        </Grid>
+        <!-- Actions sur la préparation et ses produits, et les messages -->
+        <Border Grid.Row="2" Grid.RowSpan="2" Grid.Column="1" Background="White" BorderBrush="#E5E5E8" BorderThickness="1" Padding="16">
+            <StackPanel>
+                <TextBlock Text="Actions" FontSize="15" FontWeight="Bold" Foreground="#1F1F24" Margin="0,0,0,10" />
+                <Button x:Name="btnPreparee" Content="Produit préparé" Click="btnPreparee_Click" Height="38"
+                        Foreground="White" FontWeight="Bold" BorderThickness="0" Background="#1A994D" Margin="0,0,0,8" />
+                <TextBlock Text="SIGNALER UN PROBLÈME" FontSize="11" FontWeight="Bold" Foreground="#73737A" Margin="0,20,0,6" />
+                <ComboBox x:Name="cboProbleme" Height="30" VerticalContentAlignment="Center" />
+                <TextBlock Text="Commentaire" Foreground="#73737A" Margin="0,8,0,2" />
+                <TextBox x:Name="txtCommentaire" Height="30" VerticalContentAlignment="Center" MaxLength="255" />
+                <Button x:Name="btnSignaler" Content="Signaler" Click="btnSignaler_Click" Height="38"
+                        Background="White" BorderBrush="#E5E5E8" Margin="0,8,0,0" />
+                <TextBlock x:Name="lblMessage" Foreground="#1F1F24" TextWrapping="Wrap" Margin="0,16,0,0" />
+            </StackPanel>
+        </Border>
     </Grid>
 </UserControl>
