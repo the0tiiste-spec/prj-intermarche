@@ -68,26 +68,34 @@ namespace PrepOrder
         // Renvoie l'employé, ou null si identifiants faux
         public static Employe Connexion(string login, string motDePasse)
         {
+            // Paramètres envoyés à part : pas d'injection SQL
             List<SqlParameter> parametres = new List<SqlParameter>();
-            parametres.Add(new SqlParameter("@login", SqlDbType.NVarChar, 50) { Value = login });
-            parametres.Add(new SqlParameter("@mot_de_passe", SqlDbType.NVarChar, 100) { Value = motDePasse });
+            parametres.Add(new SqlParameter("@login", login));
+            parametres.Add(new SqlParameter("@mot_de_passe", motDePasse));
             DataTable resultat = LireTable("ps_connexion", parametres);
 
+            // Aucune ligne = identifiants faux ou compte désactivé
             if (resultat.Rows.Count == 0)
             {
                 return null;
             }
 
-            // Les noms des colonnes sont ceux réellement renvoyés par ps_connexion.
+            // Ligne du résultat -> objet Employe
             DataRow ligne = resultat.Rows[0];
-            int id = Convert.ToInt32(ligne["id"]);
+            int id = int.Parse(ligne["id"].ToString());
             string prenom = ligne["first_name"].ToString();
             string nom = ligne["last_name"].ToString();
             string role = ligne["role"].ToString();
 
             // Pas de zone (responsable, cariste) : 0
-            int zoneId = ligne["fk_zone_id"] == DBNull.Value ? 0 : Convert.ToInt32(ligne["fk_zone_id"]);
-            return new Employe(id, prenom, nom, role, zoneId);
+            int zoneId = 0;
+            if (ligne["fk_zone_id"].ToString() != "")
+            {
+                zoneId = int.Parse(ligne["fk_zone_id"].ToString());
+            }
+
+            Employe employe = new Employe(id, prenom, nom, role, zoneId);
+            return employe;
         }
 
         /* ==== Gestion des utilisateurs ==== */
