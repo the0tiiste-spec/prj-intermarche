@@ -78,6 +78,9 @@ namespace PrepOrder
                 case "Import CSV":
                     grdContenu.Content = new UcImportCSV();
                     break;
+                case "Utilisateurs":
+                    grdContenu.Content = new UcUtilisateurs();
+                    break;
                 default:
                     grdContenu.Content = new TextBlock { Text = choix };  // écrans pas encore faits
                     break;
