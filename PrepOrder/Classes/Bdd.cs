@@ -252,7 +252,7 @@ namespace PrepOrder
         public static DataTable PreparationsPreparateur(int employeId)
         {
             List<SqlParameter> parametres = new List<SqlParameter>();
-            parametres.Add(new SqlParameter("@employe_id", SqlDbType.Int) { Value = employeId });
+            parametres.Add(new SqlParameter("@employe_id", employeId));
             return LireTable("ps_preparations_preparateur", parametres);
         }
 
