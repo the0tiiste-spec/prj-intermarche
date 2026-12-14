@@ -81,6 +81,9 @@ namespace PrepOrder
                 case "Utilisateurs":
                     grdContenu.Content = new UcUtilisateurs();
                     break;
+                case "Mes préparations":
+                    grdContenu.Content = new UcPreparateur();
+                    break;
                 default:
                     grdContenu.Content = new TextBlock { Text = choix };  // écrans pas encore faits
                     break;
