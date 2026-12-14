@@ -58,7 +58,7 @@ Mot de passe pour tous les comptes : `Azerty123!`
 | Dossier | Contenu |
 |---|---|
 | `BDD/` | Scripts SQL (base et jeu d'essai, procédures, trigger) |
-| `docs/` | Fichier CSV des produits (pour tester l'import), documentation du trigger |
+| `docs/` | MCD de la base (`mcd-prep-order.png`), fichier CSV des produits (pour tester l'import), documentation du trigger |
 | `PrepOrder/Fenetres/` | Les fenêtres (connexion, principale, saisie du magasin) et les écrans affichés dedans (Uc...) |
 | `PrepOrder/Classes/` | Bdd (accès à la base), Employe, Session et les classes de l'import CSV |
 | `PrepOrder/Images/` | Logo |
