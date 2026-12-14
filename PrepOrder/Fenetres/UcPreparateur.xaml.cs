@@ -278,7 +278,7 @@ namespace PrepOrder.Fenetres
                     return;
                 }
             }
-            ChangerStatutLigne("Rupture", "", "Rupture signalée : les palettes du produit sont en bas de l'écran.");
+            ChangerStatutLigne("Rupture", "", "Rupture signalée au cariste.");
         }
 
         private void btnSignaler_Click(object sender, RoutedEventArgs e)

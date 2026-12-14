@@ -84,6 +84,9 @@ namespace PrepOrder
                 case "Mes préparations":
                     grdContenu.Content = new UcPreparateur();
                     break;
+                case "Ruptures signalées":
+                    grdContenu.Content = new UcRuptures();
+                    break;
                 default:
                     grdContenu.Content = new TextBlock { Text = choix };  // écrans pas encore faits
                     break;

@@ -199,3 +199,30 @@ BEGIN
     COMMIT TRANSACTION
 END
 GO
+
+IF OBJECT_ID('ps_demandes_preparateur') IS NOT NULL DROP PROCEDURE ps_demandes_preparateur
+GO
+-- Demandes de palettes du préparateur (créées par le trigger quand il signale une rupture)
+-- LEFT JOIN : garde aussi une demande sans ligne de commande
+-- Date en français : 103 = jj/mm/aaaa, 108 = hh:mm:ss (on garde hh:mm)
+CREATE PROCEDURE ps_demandes_preparateur (@employe_id INT)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT pallet_request.id, product.code, product.name AS produit,
+           'A' + RIGHT('0' + CONVERT(VARCHAR(2), aisle.aisle_number), 2) + '_E' + RIGHT('0' + CONVERT(VARCHAR(2), level.level_number), 2)
+           + '_' + RIGHT('0' + CONVERT(VARCHAR(2), location.position), 2) AS picking,
+           order_line.fk_picking_id AS preparation,
+           CONVERT(VARCHAR(10), pallet_request.request_date, 103) + ' ' + CONVERT(VARCHAR(5), pallet_request.request_date, 108) AS date_demande,
+           pallet_request.status AS statut
+    FROM pallet_request
+    INNER JOIN product ON pallet_request.fk_product_id = product.id
+    INNER JOIN location ON product.fk_location_id = location.id
+    INNER JOIN aisle ON location.fk_aisle_id = aisle.id
+    INNER JOIN level ON location.fk_level_id = level.id
+    LEFT JOIN order_line ON pallet_request.fk_order_line_id = order_line.id
+    WHERE pallet_request.fk_preparer_id = @employe_id
+    ORDER BY pallet_request.request_date DESC, pallet_request.id DESC
+END
+GO

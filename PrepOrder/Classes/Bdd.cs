@@ -290,5 +290,15 @@ namespace PrepOrder
             parametres.Add(new SqlParameter("@commentaire", commentaire));
             Executer("ps_changer_statut_ligne", parametres);
         }
+
+        /* ==== Ruptures signalées ==== */
+
+        // Demandes de palettes du préparateur
+        public static DataTable DemandesPreparateur(int employeId)
+        {
+            List<SqlParameter> parametres = new List<SqlParameter>();
+            parametres.Add(new SqlParameter("@employe_id", employeId));
+            return LireTable("ps_demandes_preparateur", parametres);
+        }
     }
 }
