@@ -6,7 +6,6 @@ using Microsoft.Data.SqlClient;
 namespace PrepOrder.Fenetres
 {
     // Écran du préparateur
-    // Préparation -> ses produits -> statuts
     public partial class UcPreparateur : UserControl
     {
         public UcPreparateur()
@@ -41,6 +40,7 @@ namespace PrepOrder.Fenetres
                 // On vide les listes et les cartes : pas d'anciennes données à l'écran
                 lvPreparations.ItemsSource = null;
                 lvLignes.ItemsSource = null;
+                lvPalettes.ItemsSource = null;
                 lblNbAFaire.Text = "0";
                 lblNbEnCours.Text = "0";
                 lblNbProbleme.Text = "0";
@@ -55,6 +55,7 @@ namespace PrepOrder.Fenetres
             if (lvPreparations.Items.Count == 0)
             {
                 lvLignes.ItemsSource = null;
+                lvPalettes.ItemsSource = null;
             }
             else
             {
@@ -97,6 +98,7 @@ namespace PrepOrder.Fenetres
             if (lvPreparations.SelectedItem == null)
             {
                 lvLignes.ItemsSource = null;
+                lvPalettes.ItemsSource = null;
                 return;
             }
             // La ligne choisie est une ligne du résultat
@@ -112,6 +114,7 @@ namespace PrepOrder.Fenetres
             {
                 lblMessage.Text = "Impossible de charger les produits.";
                 lvLignes.ItemsSource = null;
+                lvPalettes.ItemsSource = null;
                 return;
             }
 
@@ -122,10 +125,40 @@ namespace PrepOrder.Fenetres
             }
         }
 
+        private void ChargerPalettes()
+        {
+            lvPalettes.ItemsSource = null;
+            if (lvLignes.SelectedItem == null)
+            {
+                return;
+            }
+            DataRowView produit = (DataRowView)lvLignes.SelectedItem;
+            string code = produit["code"].ToString();
+
+            DataTable resultat;
+            try
+            {
+                resultat = Bdd.PalettesProduit(code);
+            }
+            catch (SqlException)
+            {
+                lblMessage.Text = "Impossible de charger les palettes.";
+                return;
+            }
+
+            lvPalettes.ItemsSource = resultat.DefaultView;
+        }
+
         // Clic sur une préparation : ses produits
         private void lvPreparations_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             ChargerLignes();
+        }
+
+        // Clic sur un produit : ses palettes
+        private void lvLignes_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            ChargerPalettes();
         }
 
         private void btnActualiser_Click(object sender, RoutedEventArgs e)
@@ -231,6 +264,21 @@ namespace PrepOrder.Fenetres
             }
 
             ChangerStatutLigne("Préparée", "", "Produit passé en « Préparée ».");
+        }
+
+        private void btnRupture_Click(object sender, RoutedEventArgs e)
+        {
+            // Déjà en rupture : on ne le refait pas
+            if (lvLignes.SelectedItem != null)
+            {
+                DataRowView produit = (DataRowView)lvLignes.SelectedItem;
+                if (produit["statut"].ToString() == "Rupture")
+                {
+                    lblMessage.Text = "Rupture déjà signalée pour ce produit.";
+                    return;
+                }
+            }
+            ChangerStatutLigne("Rupture", "", "Rupture signalée : les palettes du produit sont en bas de l'écran.");
         }
 
         private void btnSignaler_Click(object sender, RoutedEventArgs e)

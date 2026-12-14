@@ -264,28 +264,12 @@ namespace PrepOrder
             return LireTable("ps_lignes_preparation", parametres);
         }
 
-        // Forme à privilégier : ps_palettes_produit attend l'identifiant INT du produit.
-        public static DataTable PalettesProduit(int produitId)
-        {
-            List<SqlParameter> parametres = new List<SqlParameter>();
-            parametres.Add(new SqlParameter("@produit_id", SqlDbType.Int) { Value = produitId });
-            return LireTable("ps_palettes_produit", parametres);
-        }
-
-        // Compatibilité avec l'interface existante, qui fournit le code produit.
-        // Résout ce code en id puis appelle la procédure avec son paramètre réel @produit_id INT.
+        // Palettes du produit en hauteur
         public static DataTable PalettesProduit(string code)
         {
-            DataTable produits = ListeProduits();
-            foreach (DataRow produit in produits.Rows)
-            {
-                if (String.Equals(Convert.ToString(produit["code"]), code, StringComparison.OrdinalIgnoreCase))
-                {
-                    return PalettesProduit(Convert.ToInt32(produit["id"]));
-                }
-            }
-
-            throw new ArgumentException("Code produit introuvable : " + code, "code");
+            List<SqlParameter> parametres = new List<SqlParameter>();
+            parametres.Add(new SqlParameter("@code", code));
+            return LireTable("ps_palettes_produit", parametres);
         }
 
         // "En cours" ou "Terminée"
