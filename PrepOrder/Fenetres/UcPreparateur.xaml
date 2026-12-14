@@ -7,8 +7,8 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="0" />
         </Grid.RowDefinitions>
 
         <!-- Bonjour -->
@@ -57,11 +57,11 @@
         </Grid>
 
         <!-- Mes préparations -->
-        <Border Grid.Row="2" Background="White" BorderBrush="#E5E5E8" BorderThickness="1" Padding="16" Margin="0">
+        <Border Grid.Row="2" Background="White" BorderBrush="#E5E5E8" BorderThickness="1" Padding="16" Margin="0,0,0,16">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
+                    <RowDefinition Height="130" />
                 </Grid.RowDefinitions>
                 <Grid Grid.Row="0" Margin="0,0,0,10">
                     <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
@@ -71,7 +71,7 @@
                     <TextBlock Text="Mes préparations" FontSize="15" FontWeight="Bold" Foreground="#1F1F24" VerticalAlignment="Center" />
                 </Grid>
                 <!-- Liste des préparations -->
-                <ListView Grid.Row="1" x:Name="lvPreparations">
+                <ListView Grid.Row="1" x:Name="lvPreparations" SelectionChanged="lvPreparations_SelectionChanged">
                     <ListView.View>
                         <GridView>
                             <GridViewColumn Header="N°" Width="60" DisplayMemberBinding="{Binding id}" />
@@ -85,5 +85,35 @@
                 </ListView>
             </Grid>
         </Border>
+
+        <!-- Produits à prendre -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="White" BorderBrush="#E5E5E8" BorderThickness="1" Padding="16" Margin="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="Produits à prendre" FontSize="15" FontWeight="Bold" Foreground="#1F1F24" Margin="0,0,0,10" />
+                    <ListView Grid.Row="1" x:Name="lvLignes">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="N°" Width="45" DisplayMemberBinding="{Binding id}" />
+                                <GridViewColumn Header="Code" Width="60" DisplayMemberBinding="{Binding code}" />
+                                <GridViewColumn Header="Produit" Width="215" DisplayMemberBinding="{Binding produit}" />
+                                <GridViewColumn Header="Quantité" Width="65" DisplayMemberBinding="{Binding quantite}" />
+                                <GridViewColumn Header="Emplacement" Width="160" DisplayMemberBinding="{Binding emplacement}" />
+                                <GridViewColumn Header="Statut" Width="100" DisplayMemberBinding="{Binding statut}" />
+                                <GridViewColumn Header="Commentaire" Width="120" DisplayMemberBinding="{Binding commentaire}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </Grid>
+            </Border>
+        </Grid>
     </Grid>
 </UserControl>
