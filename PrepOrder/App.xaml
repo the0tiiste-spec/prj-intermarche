@@ -109,23 +109,31 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="6">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border x:Name="Fond"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" />
                         </Border>
+                        <ControlTemplate.Triggers>
+                            <!-- Survol -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Fond" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                            <!-- Clic -->
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Fond" Property="Opacity" Value="0.7" />
+                            </Trigger>
+                            <!-- Désactivé : gris, texte clair, curseur normal -->
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Fond" Property="Background" Value="#C8C8CC" />
+                                <Setter Property="Foreground" Value="#8A8A90" />
+                                <Setter Property="Cursor" Value="Arrow" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-            <Style.Triggers>
-                <!-- Survol : un peu plus clair -->
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Opacity" Value="0.85" />
-                </Trigger>
-                <!-- Bouton bloqué : grisé -->
-                <Trigger Property="IsEnabled" Value="False">
-                    <Setter Property="Opacity" Value="0.5" />
-                </Trigger>
-            </Style.Triggers>
-
         </Style>
     </Application.Resources>
 </Application>

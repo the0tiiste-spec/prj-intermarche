@@ -20,12 +20,12 @@ namespace PrepOrder
 
             ChargerMenu(emp.getRole());
 
-            Globale.listePrd.Clear();
+            Session.listePrd.Clear();
 
             foreach (DataRow ligne in Bdd.ListeProduits().Rows) // Récupère les produits et les mets dans un dictonnaire global avec le nom en clé et un objet produit en value
             {
                 Produit p = new Produit(int.Parse(ligne["id"].ToString()), ligne["code"].ToString(), ligne["name"].ToString().Trim().ToLower(), int.Parse(ligne["picking_quantity"].ToString()), int.Parse(ligne["fk_location_id"].ToString()));
-                Globale.listePrd.Add(p.Nom, p);
+                Session.listePrd.Add(p.Nom, p);
             }
         }
 
@@ -69,10 +69,10 @@ namespace PrepOrder
         {
             if (lstMenu.SelectedItem == null) return;
 
-            string choix = lstMenu.SelectedItem.ToString();
-            lblRoute.Text = lblMenu.Text + "  ›  " + choix;
+            string choix = lstMenu.SelectedItem.ToString(); // A enlever une fois que toutes les pages seront faites
+            lblRoute.Text = lblMenu.Text + "  ›  " + choix; // Affichage de la route
 
-            switch (choix)
+            switch (choix) // Un cas pour chauqe fenêtre
             {
                 case "Import CSV":
                     grdContenu.Content = new UcImportCSV();
@@ -85,6 +85,9 @@ namespace PrepOrder
                     break;
                 case "Ruptures signalées":
                     grdContenu.Content = new UcRuptures();
+                    break;
+                case "Commandes":
+                    grdContenu.Content = new UcRepartitionZone();
                     break;
                 default:
                     grdContenu.Content = new TextBlock { Text = choix };  // écrans pas encore faits
