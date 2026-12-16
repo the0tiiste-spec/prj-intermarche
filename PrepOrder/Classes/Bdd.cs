@@ -267,6 +267,15 @@ namespace PrepOrder
             return new ResultatCreationCommande(idCmd, lignesAjoutees, produitsInconnus);
         }
 
+        // Crée une preparation avec en paramètre la commande et l'employee
+        public static void CreePreparation(int cmdId, int employeId)
+        {
+            List<SqlParameter> parametres = new List<SqlParameter>();
+            parametres.Add(new SqlParameter("@cmdId", cmdId));
+            parametres.Add(new SqlParameter("@employeId", employeId));
+            Executer("cree_preparation", parametres);
+        }
+
         /* ==== Préparateur ==== */
 
         // Préparations du préparateur, sauf terminées

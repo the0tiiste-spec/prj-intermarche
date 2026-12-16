@@ -80,6 +80,9 @@ namespace PrepOrder
                 case "Commandes":
                     grdContenu.Content = new UcRepartitionZone();
                     break;
+                case "Affectation":
+                    grdContenu.Content = new UcAffecterCommande();
+                    break;
                 case "Utilisateurs":
                     grdContenu.Content = new UcUtilisateurs();
                     break;
