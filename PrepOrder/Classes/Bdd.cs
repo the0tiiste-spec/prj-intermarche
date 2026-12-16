@@ -154,6 +154,27 @@ namespace PrepOrder
             return LireTable("liste_produits", new List<SqlParameter>());
         }
 
+        // Récupère toutes les ligne de commandes (id, store_name, file_name, import_date, status)
+        public static DataTable ListeCommandes()
+        {
+            return LireTable("liste_commandes", new List<SqlParameter>());
+        }
+
+        public static List<LigneCommande> LignesCommande(int id)
+        {
+            List<SqlParameter> parametres = new List<SqlParameter>();
+            parametres.Add(new SqlParameter("@idCmd", SqlDbType.Int) { Value = id });
+
+            List<LigneCommande> listLignesCommande = new List<LigneCommande>();
+
+            foreach (DataRow row in LireTable("recup_lignes_commande", parametres).Rows)
+            {
+                listLignesCommande.Add(new LigneCommande(Convert.ToInt32(row[0]), Convert.ToInt32(row[1]), row[2].ToString(), row[3].ToString(), row[4].ToString(), row[5].ToString()));
+            }
+
+            return listLignesCommande;
+        }
+
         // Crée la commande et les lignes de commandes correspondantes
         public static ResultatCreationCommande CreerCommande(string nomMagasin, string nomFichier, List<LigneCsv> lignes)
         {
@@ -208,7 +229,7 @@ namespace PrepOrder
                             string nomProduit = ligne.Nom.ToLower();
 
                             Produit produit;
-                            if (!Globale.listePrd.TryGetValue(nomProduit, out produit))
+                            if (!Session.listePrd.TryGetValue(nomProduit, out produit))
                             {
                                 produitsInconnus++;
                                 continue;
@@ -302,3 +323,4 @@ namespace PrepOrder
         }
     }
 }
+
