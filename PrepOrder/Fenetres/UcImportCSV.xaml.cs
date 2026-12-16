@@ -22,7 +22,6 @@ namespace PrepOrder.Fenetres
     /// </summary>
     public partial class UcImportCSV : UserControl
     {
-
         private static List<LigneCsv> csv = new List<LigneCsv>();
 
         public UcImportCSV()
@@ -72,7 +71,7 @@ namespace PrepOrder.Fenetres
             List<string> listeProdErr = new List<string>();
             foreach(LigneCsv ligne in lignes)
             {
-                if (!Globale.listePrd.ContainsKey(ligne.Nom.ToLower())) listeProdErr.Add(ligne.Nom);
+                if (!Session.listePrd.ContainsKey(ligne.Nom.ToLower())) listeProdErr.Add(ligne.Nom);
             }
             return listeProdErr;
         }
@@ -127,14 +126,14 @@ namespace PrepOrder.Fenetres
                 }
 
                 FenetreSaisieMagasin saisie = new FenetreSaisieMagasin();
-                saisie.Owner = Window.GetWindow(this);   // 'this' est ton UserControl
+                saisie.Owner = Window.GetWindow(this);
 
                 if (saisie.ShowDialog() != true)
-                    return;                              // l'utilisateur a annulé
+                    return;
 
                 string nomMagasin = saisie.NomMagasin;
                 string nomFichier = lblNomFichier.Text;
-                List<Classes.LigneCsv> lignesCsv = csv;
+                List<LigneCsv> lignesCsv = csv;
 
                 ResultatCreationCommande res = Bdd.CreerCommande(nomMagasin, nomFichier, lignesCsv);
 
