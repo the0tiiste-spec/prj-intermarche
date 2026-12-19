@@ -330,7 +330,4 @@ namespace PrepOrder
     }
 }
 
-<<<<<<< HEAD
-=======
         
->>>>>>> feature/classe-bdd
