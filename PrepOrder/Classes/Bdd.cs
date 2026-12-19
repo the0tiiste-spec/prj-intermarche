@@ -7,116 +7,116 @@ using System.Data;
 
 namespace PrepOrder
 {
-    // Accès à la base pour toutes les fenêtres
-    // Méthodes statiques : Bdd.Connexion(...) sans new
-    // Seulement des procédures stockées
     internal static class Bdd
     {
-        // Serveur et base, connexion avec le compte Windows
-        private static string chaineConnexion =
-            "Server=localhost;Database=prep_order;Integrated Security=True;TrustServerCertificate=True;";
+        private static string chaineConnexion = "Server=localhost;Database=prep_order;Integrated Security=True;TrustServerCertificate=True;";
 
-        /* ==== Les 2 méthodes de base, utilisées par toutes les autres ==== */
-
-        // Procédure qui renvoie des lignes (SELECT)
+        // Lance une procédure qui renvoie des lignes
         public static DataTable LireTable(string procedure, List<SqlParameter> parametres)
         {
-            // Fill ouvre et ferme la connexion tout seul
             SqlConnection connexion = new SqlConnection(chaineConnexion);
 
+            // On dit quelle procédure on appelle
             SqlCommand commande = new SqlCommand(procedure, connexion);
             commande.CommandType = CommandType.StoredProcedure;
+
+            // On ajoute les paramètres un par un
             foreach (SqlParameter parametre in parametres)
             {
                 commande.Parameters.Add(parametre);
             }
 
-            // Remplit le tableau avec le résultat
+            // On remplit le tableau avec le résultat
             DataTable resultat = new DataTable();
             SqlDataAdapter adaptateur = new SqlDataAdapter(commande);
             adaptateur.Fill(resultat);
+
             return resultat;
         }
 
-        // Procédure qui modifie la base (INSERT, UPDATE)
+        // Lance une procédure qui modifie la base
         public static void Executer(string procedure, List<SqlParameter> parametres)
         {
             SqlConnection connexion = new SqlConnection(chaineConnexion);
+
             SqlCommand commande = new SqlCommand(procedure, connexion);
             commande.CommandType = CommandType.StoredProcedure;
+
             foreach (SqlParameter parametre in parametres)
             {
                 commande.Parameters.Add(parametre);
             }
 
-            // Erreur : on ferme, puis on renvoie l'erreur à la fenêtre
             try
             {
                 connexion.Open();
                 commande.ExecuteNonQuery();
                 connexion.Close();
             }
-            catch (SqlException)
+            catch
             {
                 connexion.Close();
                 throw;
             }
         }
 
-        /* ==== Connexion ==== */
+        // Connexion
 
-        // Renvoie l'employé, ou null si identifiants faux
+        // Renvoie l'employé si les identifiants sont bons
         public static Employe Connexion(string login, string motDePasse)
         {
-            // Paramètres envoyés à part : pas d'injection SQL
             List<SqlParameter> parametres = new List<SqlParameter>();
             parametres.Add(new SqlParameter("@login", login));
             parametres.Add(new SqlParameter("@mot_de_passe", motDePasse));
+
             DataTable resultat = LireTable("ps_connexion", parametres);
 
-            // Aucune ligne = identifiants faux ou compte désactivé
+            // Si on ne trouve aucun employé
             if (resultat.Rows.Count == 0)
             {
                 return null;
             }
 
-            // Ligne du résultat -> objet Employe
             DataRow ligne = resultat.Rows[0];
+
             int id = int.Parse(ligne["id"].ToString());
             string prenom = ligne["first_name"].ToString();
             string nom = ligne["last_name"].ToString();
             string role = ligne["role"].ToString();
 
-            // Pas de zone (responsable, cariste) : 0
+            // Le responsable et le cariste n'ont pas de zone
             int zoneId = 0;
+
             if (ligne["fk_zone_id"].ToString() != "")
             {
                 zoneId = int.Parse(ligne["fk_zone_id"].ToString());
             }
 
-            Employe employe = new Employe(id, prenom, nom, role, zoneId);
-            return employe;
+            return new Employe(id, prenom, nom, role, zoneId);
         }
 
-        /* ==== Gestion des utilisateurs ==== */
+        // Gestion des employés
 
-        // Pas de paramètre : liste vide
         public static DataTable ListeEmployes()
         {
-            return LireTable("ps_liste_employes", new List<SqlParameter>());
+            List<SqlParameter> parametres = new List<SqlParameter>();
+            return LireTable("ps_liste_employes", parametres);
         }
 
         public static DataTable ListeRoles()
         {
-            return LireTable("ps_liste_roles", new List<SqlParameter>());
+            List<SqlParameter> parametres = new List<SqlParameter>();
+            return LireTable("ps_liste_roles", parametres);
         }
 
         public static DataTable ListeZones()
         {
-            return LireTable("ps_liste_zones", new List<SqlParameter>());
+            List<SqlParameter> parametres = new List<SqlParameter>();
+            return LireTable("ps_liste_zones", parametres);
         }
 
-        // zoneId = 0 si pas préparateur
+        // On ajoute un nouvel employé
+        // zoneId vaut 0 si ce n'est pas un préparateur
         public static void AjouterEmploye(string login, string motDePasse, string prenom, string nom, int roleId, int zoneId)
         {
             List<SqlParameter> parametres = new List<SqlParameter>();
@@ -126,10 +126,11 @@ namespace PrepOrder
             parametres.Add(new SqlParameter("@nom", nom));
             parametres.Add(new SqlParameter("@role_id", roleId));
             parametres.Add(new SqlParameter("@zone_id", zoneId));
+
             Executer("ps_ajouter_employe", parametres);
         }
 
-        // Mot de passe vide = on garde l'ancien
+        // Si le mot de passe est vide on garde l'ancien
         public static void ModifierEmploye(int id, string login, string motDePasse, string prenom, string nom, int roleId, int zoneId, bool actif)
         {
             List<SqlParameter> parametres = new List<SqlParameter>();
@@ -141,6 +142,7 @@ namespace PrepOrder
             parametres.Add(new SqlParameter("@role_id", roleId));
             parametres.Add(new SqlParameter("@zone_id", zoneId));
             parametres.Add(new SqlParameter("@actif", actif));
+
             Executer("ps_modifier_employe", parametres);
         }
 
@@ -246,59 +248,65 @@ namespace PrepOrder
             return new ResultatCreationCommande(idCmd, lignesAjoutees, produitsInconnus);
         }
 
-        /* ==== Préparateur ==== */
+        // Préparateur
 
-        // Préparations du préparateur, sauf terminées
+        // On récupère les préparations qui ne sont pas terminées
         public static DataTable PreparationsPreparateur(int employeId)
         {
             List<SqlParameter> parametres = new List<SqlParameter>();
             parametres.Add(new SqlParameter("@employe_id", employeId));
+
             return LireTable("ps_preparations_preparateur", parametres);
         }
 
-        // Produits d'une préparation
+        // On récupère les produits de la préparation
         public static DataTable LignesPreparation(int preparationId)
         {
             List<SqlParameter> parametres = new List<SqlParameter>();
             parametres.Add(new SqlParameter("@preparation_id", preparationId));
+
             return LireTable("ps_lignes_preparation", parametres);
         }
 
-        // Palettes du produit en hauteur
+        // On récupère les palettes du produit rangées en hauteur
         public static DataTable PalettesProduit(string code)
         {
             List<SqlParameter> parametres = new List<SqlParameter>();
             parametres.Add(new SqlParameter("@code", code));
+
             return LireTable("ps_palettes_produit", parametres);
         }
 
-        // "En cours" ou "Terminée"
+        // On change le statut de la préparation
         public static void ChangerStatutPreparation(int preparationId, string statut)
         {
             List<SqlParameter> parametres = new List<SqlParameter>();
             parametres.Add(new SqlParameter("@preparation_id", preparationId));
             parametres.Add(new SqlParameter("@statut", statut));
+
             Executer("ps_changer_statut_preparation", parametres);
         }
 
-        // "Préparée", "Rupture", "Endommagé" ou "Manquant"
+        // On change le statut d'un produit de la préparation
         public static void ChangerStatutLigne(int ligneId, string statut, string commentaire)
         {
             List<SqlParameter> parametres = new List<SqlParameter>();
             parametres.Add(new SqlParameter("@ligne_id", ligneId));
             parametres.Add(new SqlParameter("@statut", statut));
             parametres.Add(new SqlParameter("@commentaire", commentaire));
+
             Executer("ps_changer_statut_ligne", parametres);
         }
 
-        /* ==== Ruptures signalées ==== */
-
-        // Demandes de palettes du préparateur
+        // On récupère les demandes de palettes du préparateur
         public static DataTable DemandesPreparateur(int employeId)
         {
             List<SqlParameter> parametres = new List<SqlParameter>();
             parametres.Add(new SqlParameter("@employe_id", employeId));
+
             return LireTable("ps_demandes_preparateur", parametres);
         }
     }
 }
+
+        
